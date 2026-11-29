@@ -25,8 +25,19 @@ test('every absolute www.gcucr.com image URL maps to a file in the repo', () => 
   }
 });
 
-test('every img has alt text', () => {
-  for (const [tag] of html.matchAll(/<img\b[^>]*>/g)) assert.match(tag, /\balt="[^"]+"/, tag);
+const imgs = [...html.matchAll(/<img\b[^>]*>/g)].map((m) => m[0]);
+
+test('every img has alt text, empty only for the nav logo beside its own GCU text', () => {
+  for (const tag of imgs) {
+    if (tag.includes('gcu-logo')) assert.match(tag, /\balt=""/, tag);
+    else assert.match(tag, /\balt="[^"]+"/, tag);
+  }
+  assert.match(html, /<a [^>]*id="nLogo"[^>]*><img [^>]*>GCU<\/a>/);
+});
+
+// width and height let the browser reserve the box before the file arrives
+test('every img declares width and height', () => {
+  for (const tag of imgs) assert.match(tag, /\bwidth="\d+"[^>]*\bheight="\d+"/, tag);
 });
 
 test('canonical, og:url, JSON-LD url and the sitemap agree on one address', () => {
