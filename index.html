@@ -1223,7 +1223,9 @@ async function submitForm(e){
       headers:{'Accept':'application/json'},
       body:new FormData(document.getElementById('waitForm'))
     });
-    if(res.ok){
+    // FormSubmit answers 200 with {"success":"false"} when it refuses to deliver
+    const data=res.ok ? await res.json() : {};
+    if(String(data.success)==='true'){
       document.getElementById('waitForm').innerHTML='<p role="status" style="text-align:center;padding:2rem 0;font-family:\'Cormorant Garamond\',serif;font-size:1.3rem;color:var(--gold-ink);">¡Gracias! Nos pondremos en contacto pronto.</p>';
     } else { throw new Error(); }
   } catch(_){
