@@ -33,4 +33,4 @@ FormSubmit puede pedir una confirmación la primera vez que recibe un envío a e
 ## Pruebas
 
 - `node --test tests/page.test.mjs`: sin dependencias. Revisa que existan las imágenes y archivos que usa la página, que cada `img` tenga `alt` y que canonical, `og:url`, JSON-LD, sitemap y robots apunten a `https://www.gcucr.com/`.
-- `NODE_PATH=<carpeta con playwright> node --test tests/*.test.mjs`: agrega la prueba del modal. No hay `package.json` a propósito, para que Vercel siga sirviendo el sitio como estático.
+- `NODE_PATH=<carpeta con playwright> node --test tests/*.test.mjs`: agrega las pruebas del modal y del envío del formulario. No hay `package.json` a propósito, para que Vercel siga sirviendo el sitio como estático.
