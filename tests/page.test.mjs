@@ -49,3 +49,14 @@ test('canonical, og:url, JSON-LD url and the sitemap agree on one address', () =
   assert.deepEqual([...sitemap.matchAll(/<loc>([^<]+)<\/loc>/g)].map((m) => m[1]), [SITE]);
   assert.match(readFileSync(new URL('robots.txt', root), 'utf8'), new RegExp(`Sitemap: ${SITE}sitemap.xml`));
 });
+
+// The hero photo is a CSS background, so without a preload the browser only finds it after parsing the whole body
+test('the hero background image is preloaded from the head', () => {
+  const hero = html.match(/\.hero-bg\s*\{[^}]*url\('([^']+)'\)/);
+  assert.ok(hero, 'hero-bg background found');
+  const head = html.slice(0, html.indexOf('</head>'));
+  const preload = head.match(/<link rel="preload" href="([^"]+)" as="image" fetchpriority="high" \/>/);
+  assert.ok(preload, 'hero preload link in head');
+  assert.equal(preload[1], hero[1]);
+  assert.ok(head.indexOf(preload[0]) < head.indexOf('fonts.googleapis.com/css2'), 'preload comes before the font stylesheet');
+});

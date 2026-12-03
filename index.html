@@ -44,6 +44,7 @@
     "description": "Administración profesional de condominios horizontales, verticales y comerciales en Escazú, Costa Rica desde 2005."
   }
   </script>
+  <link rel="preload" href="images/img-008.jpg" as="image" fetchpriority="high" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;0,600;1,300;1,400;1,500;1,600&family=Jost:wght@200;300;400;500;600&display=swap" rel="stylesheet" />
@@ -1100,14 +1101,29 @@
 <script>
 // LOADER
 const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-window.addEventListener('load', () => {
-  const revealHero = () => {
-    document.getElementById('loader').classList.add('gone');
-    document.querySelectorAll('#heroTitle .mask-line').forEach(l => l.classList.add('play'));
-  };
+// Lift the loader once the hero photo and fonts are ready, not after every
+// below-the-fold photo (window load), which took seconds on a slow phone.
+const revealHero = () => {
+  document.getElementById('loader').classList.add('gone');
+  document.querySelectorAll('#heroTitle .mask-line').forEach(l => l.classList.add('play'));
+};
+let revealQueued = false;
+const queueReveal = () => {
+  if (revealQueued) return;
+  revealQueued = true;
   if (reduceMotion) revealHero();
   else setTimeout(revealHero, 1100);
+};
+const heroSrc = getComputedStyle(document.getElementById('heroBg')).backgroundImage.match(/url\("?([^")]+)"?\)/);
+const heroImg = new Promise(resolve => {
+  if (!heroSrc) return resolve();
+  const img = new Image();
+  img.onload = img.onerror = resolve;
+  img.src = heroSrc[1];
 });
+const fontsReady = document.fonts ? document.fonts.ready.catch(() => {}) : Promise.resolve();
+Promise.all([heroImg, fontsReady]).then(queueReveal);
+window.addEventListener('load', queueReveal);
 
 
 // NAV
